@@ -56,7 +56,10 @@ export class GetOperationStateCommand extends RavenCommand<IRavenResponse> {
         this.result = await this._defaultPipeline(_ => body = _)
             .objectKeysTransform({
                 defaultTransform: ObjectUtil.camel,
-                ignorePaths: [/^(result|progress)\.(lastProcessedEtags|etagBarriersUsed|nodeTags|warnings)\./i]
+                ignorePaths: [
+                    /^(result|progress)\.(lastProcessedEtags|etagBarriersUsed|nodeTags|warnings)\./i,
+                    /^result\.errors\.[^.]+$/i
+                ]
             })
             .process(bodyStream);
         return body;
