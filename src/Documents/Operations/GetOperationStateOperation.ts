@@ -58,7 +58,7 @@ export class GetOperationStateCommand extends RavenCommand<IRavenResponse> {
                 defaultTransform: ObjectUtil.camel,
                 ignorePaths: [
                     /^(result|progress)\.(lastProcessedEtags|etagBarriersUsed|nodeTags|warnings)\./i,
-                    /^result\.errors\.[^.]+$/i
+                    /^result\.errors\./i
                 ]
             })
             .process(bodyStream);
