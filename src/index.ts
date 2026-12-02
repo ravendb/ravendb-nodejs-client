@@ -318,6 +318,8 @@ export * from "./Documents/Operations/Revisions/AdoptOrphanedRevisionsOperation.
 export * from "./Documents/Operations/Revisions/RevertResult.js";
 export * from "./Documents/Operations/Revisions/RevisionsOperationParameters.js";
 export * from "./Documents/Operations/Revisions/RevisionsOperationContinuationParameters.js";
+export * from "./Documents/Operations/Revisions/ConfigureRevisionsBinCleanerOperation.js";
+export type { RevisionsBinConfiguration } from "./Documents/Operations/Revisions/RevisionsBinConfiguration.js";
 export * from "./Documents/Operations/RevisionsCollectionConfiguration.js";
 export * from "./Documents/Operations/RevisionsConfiguration.js";
 export * from "./Documents/Operations/DetailedDatabaseStatistics.js";
