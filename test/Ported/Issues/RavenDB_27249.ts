@@ -12,7 +12,12 @@ import { disposeTestDocumentStore, RavenTestContext, testContext } from "../../U
 import { assertThat } from "../../Utils/AssertExtensions.js";
 import { AiAgentConfiguration } from "../../../src/Documents/Operations/AI/Agents/config/AiAgentConfiguration.js";
 
-const SCHEMA = "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false}";
+const SCHEMA = JSON.stringify({
+    type: "object",
+    properties: { id: { type: "string" } },
+    required: ["id"],
+    additionalProperties: false
+});
 
 (RavenTestContext.isRavenDbServerVersion("7.2") && !RavenTestContext.isPullRequest ? describe : describe.skip)("RavenDB_27249", function () {
 
@@ -38,7 +43,7 @@ const SCHEMA = "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"
             connectionStringName: "fake-connection",
             systemPrompt: "You answer questions about orders.",
             queries: [
-                { name: "FromSample", description: "d", query: "from Orders where id() = $id", parametersSampleObject: "{\"id\": \"orders/1\"}" },
+                { name: "FromSample", description: "d", query: "from Orders where id() = $id", parametersSampleObject: JSON.stringify({ id: "orders/1" }) },
                 { name: "QueryStrict", description: "d", query: "from Orders where id() = $id", parametersSchema: SCHEMA, strict: true }
             ],
             actions: [
@@ -65,7 +70,7 @@ describe("RavenDB_27249 GenAiConfiguration", function () {
         config.connectionStringName = "genai-cs";
         config.collection = "Docs";
         config.prompt = "Use the query tool to answer.";
-        config.sampleObject = "{\"Answer\":\"a\"}";
+        config.sampleObject = JSON.stringify({ Answer: "a" });
         const transformation = new GenAiTransformation();
         transformation.script = "ai.genContext(this);";
         config.genAiTransformation = transformation;
@@ -79,13 +84,13 @@ describe("RavenDB_27249 GenAiConfiguration", function () {
         return config;
     }
 
-    it("sendsStrictOnlyWhenSet", () => {
+    it("sendsStrict", () => {
         const conventions = new DocumentConventions();
 
         const strict = genAiConfigWithStrict(true).serialize(conventions) as any;
         assertThat(strict.Queries[0].Strict).isTrue();
 
         const notStrict = genAiConfigWithStrict(false).serialize(conventions) as any;
-        assertThat("Strict" in notStrict.Queries[0] && notStrict.Queries[0].Strict !== undefined).isFalse();
+        assertThat(notStrict.Queries[0].Strict).isFalse();
     });
 });
