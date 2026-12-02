@@ -132,7 +132,11 @@ export class EntityToJson {
             if (differentNestedTypes()) {
                 documentInfo.metadataInstance[EntityToJson.nestedTypes] = typeInfo.nestedTypes;
             }
-            documentInfo.metadataInstance[EntityToJson.ravenJsType] ??= typeInfo.typeName;
+            const currentNodeType = documentInfo.metadataInstance[EntityToJson.ravenJsType];
+            const nodeType = currentNodeType ?? typeInfo.typeName;
+            if (currentNodeType !== nodeType) {
+                documentInfo.metadataInstance[EntityToJson.ravenJsType] = nodeType;
+            }
         }
 
         let setMetadata: boolean = false;
