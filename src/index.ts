@@ -4,6 +4,7 @@ export * from "./Documents/Conventions/SessionPatchBehavior.js";
 export type { RavenErrorType } from "./Exceptions/index.js";
 export type { ConcurrencyViolation, ViolationOnType } from "./Exceptions/index.js";
 export * from "./Types/index.js";
+export type { LimitType } from "./Exceptions/LimitType.js";
 
 // HTTP
 export * from "./Http/AggressiveCacheOptions.js";
