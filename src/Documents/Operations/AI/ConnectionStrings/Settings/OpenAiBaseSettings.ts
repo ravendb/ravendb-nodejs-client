@@ -75,10 +75,6 @@ export abstract class OpenAiBaseSettings extends AbstractAiSettings implements I
             errors.push("Value of 'apiKey' field cannot be empty.");
         }
 
-        if (StringUtil.isNullOrWhitespace(this.endpoint)) {
-            errors.push("Value of 'endpoint' field cannot be empty.");
-        }
-
         if (StringUtil.isNullOrWhitespace(this.model)) {
             errors.push("Value of 'model' field cannot be empty.");
         }

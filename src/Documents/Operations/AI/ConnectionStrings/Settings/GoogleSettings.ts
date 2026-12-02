@@ -1,3 +1,4 @@
+import { OpenAiBaseSettings } from "./OpenAiBaseSettings.js";
 import { AbstractAiSettings } from "./AbstractAiSettings.js";
 import { AiSettingsCompareDifferences } from "../AiSettingsCompareDifferences.js";
 import { StringUtil } from "../../../../../Utility/StringUtil.js";
@@ -9,57 +10,35 @@ export type GoogleAIVersion =
     | "V1"
     | "V1_Beta";
 
+const GOOGLE_BASE_URI = "https://generativelanguage.googleapis.com/";
+
 /**
  * Settings for Google AI service.
  */
-export class GoogleSettings extends AbstractAiSettings {
-    /**
-     * The model that should be used.
-     */
-    public model: string;
-
-    /**
-     * The API key to use to authenticate with the service.
-     */
-    public apiKey: string;
-
+export class GoogleSettings extends OpenAiBaseSettings {
     /**
      * The version of Google AI to use.
      */
     public aiVersion?: GoogleAIVersion;
 
-    /**
-     * The number of dimensions that the model should use.
-     */
-    public dimensions?: number;
-
     public constructor(
         model: string,
         apiKey: string,
+        endpoint?: string,
         aiVersion?: GoogleAIVersion,
-        dimensions?: number
+        dimensions?: number,
+        temperature?: number
     ) {
-        super();
-        this.model = model;
-        this.apiKey = apiKey;
+        super(apiKey, endpoint, model, dimensions, temperature);
         this.aiVersion = aiVersion;
-        this.dimensions = dimensions;
     }
 
-    public validate(errors: string[]): void {
-        super.validate(errors);
-
-        if (StringUtil.isNullOrWhitespace(this.model)) {
-            errors.push("Value of 'model' field cannot be empty.");
+    public getBaseEndpointUri(): string {
+        if (StringUtil.isNullOrEmpty(this.endpoint)) {
+            return GOOGLE_BASE_URI;
         }
 
-        if (StringUtil.isNullOrWhitespace(this.apiKey)) {
-            errors.push("Value of 'apiKey' field cannot be empty.");
-        }
-
-        if (this.dimensions != null && this.dimensions <= 0) {
-            errors.push("Value of 'dimensions' field must be positive.");
-        }
+        return super.getBaseEndpointUri();
     }
 
     public compare(other: AbstractAiSettings): AiSettingsCompareDifferences {
@@ -67,18 +46,10 @@ export class GoogleSettings extends AbstractAiSettings {
             return AiSettingsCompareDifferences.All;
         }
 
-        let differences = AiSettingsCompareDifferences.None;
+        let differences = super.compare(other);
 
-        if (this.model !== other.model || this.aiVersion !== other.aiVersion) {
+        if (this.aiVersion !== other.aiVersion) {
             differences |= AiSettingsCompareDifferences.ModelArchitecture;
-        }
-
-        if (this.apiKey !== other.apiKey) {
-            differences |= AiSettingsCompareDifferences.AuthenticationSettings;
-        }
-
-        if (this.dimensions !== other.dimensions) {
-            differences |= AiSettingsCompareDifferences.EmbeddingDimensions;
         }
 
         return differences;
