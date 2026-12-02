@@ -5,13 +5,13 @@ import { throwError } from "../../Exceptions/index.js";
 import { PrefixedShardingCommand } from "./PrefixedShardingCommand.js";
 
 export class DeletePrefixedShardingSettingOperation implements IMaintenanceOperation<void> {
-    private readonly _prefix: string;
+    private readonly prefix: string;
 
     public constructor(prefix: string) {
         if (!prefix) {
             throwError("InvalidArgumentException", "Prefix cannot be null or empty");
         }
-        this._prefix = prefix;
+        this.prefix = prefix;
     }
 
     public get resultType(): OperationResultType {
@@ -19,6 +19,6 @@ export class DeletePrefixedShardingSettingOperation implements IMaintenanceOpera
     }
 
     public getCommand(conventions: DocumentConventions): RavenCommand<void> {
-        return new PrefixedShardingCommand("DELETE", { prefix: this._prefix });
+        return new PrefixedShardingCommand("DELETE", { prefix: this.prefix });
     }
 }

@@ -6,13 +6,13 @@ import { PrefixedShardingSetting } from "./PrefixedShardingSetting.js";
 import { PrefixedShardingCommand } from "./PrefixedShardingCommand.js";
 
 export class UpdatePrefixedShardingSettingOperation implements IMaintenanceOperation<void> {
-    private readonly _setting: PrefixedShardingSetting;
+    private readonly settings: PrefixedShardingSetting;
 
-    public constructor(setting: PrefixedShardingSetting) {
-        if (!setting) {
+    public constructor(settings: PrefixedShardingSetting) {
+        if (!settings) {
             throwError("InvalidArgumentException", "Setting cannot be null");
         }
-        this._setting = setting;
+        this.settings = settings;
     }
 
     public get resultType(): OperationResultType {
@@ -20,6 +20,6 @@ export class UpdatePrefixedShardingSettingOperation implements IMaintenanceOpera
     }
 
     public getCommand(conventions: DocumentConventions): RavenCommand<void> {
-        return new PrefixedShardingCommand("POST", this._setting);
+        return new PrefixedShardingCommand("POST", this.settings);
     }
 }
