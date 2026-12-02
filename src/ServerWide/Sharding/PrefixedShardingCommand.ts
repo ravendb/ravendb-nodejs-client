@@ -5,11 +5,13 @@ import { HttpRequestParameters } from "../../Primitives/Http.js";
 import { RaftIdGenerator } from "../../Utility/RaftIdGenerator.js";
 import { PrefixedShardingSetting } from "./PrefixedShardingSetting.js";
 
+export type PrefixedShardingMethod = "PUT" | "POST" | "DELETE";
+
 export class PrefixedShardingCommand extends RavenCommand<void> implements IRaftCommand {
-    private readonly _method: "PUT" | "POST" | "DELETE";
+    private readonly _method: PrefixedShardingMethod;
     private readonly _setting: Partial<PrefixedShardingSetting>;
 
-    public constructor(method: "PUT" | "POST" | "DELETE", setting: Partial<PrefixedShardingSetting>) {
+    public constructor(method: PrefixedShardingMethod, setting: Partial<PrefixedShardingSetting>) {
         super();
         this._method = method;
         this._setting = setting;
