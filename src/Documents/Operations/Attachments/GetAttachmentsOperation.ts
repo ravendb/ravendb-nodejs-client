@@ -105,7 +105,7 @@ const CLOSE_BRACE = "}".charCodeAt(0);
 
 class AttachmentsResponseReader {
     private readonly _chunks: AsyncIterator<Buffer>;
-    private _pending = Buffer.alloc(0);
+    private _pending: Buffer = Buffer.alloc(0);
 
     public constructor(bodyStream: Readable) {
         this._chunks = bodyStream[Symbol.asyncIterator]();

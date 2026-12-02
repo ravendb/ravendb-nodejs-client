@@ -25,7 +25,8 @@ const typeInfo = {
         "results[].collections$MAP": "CollectionStats",
         "results[].lastQueryingTime": "date",
         "results[].createdTimestamp": "date",
-        "results[].lastIndexingTime": "date"
+        "results[].lastIndexingTime": "date",
+        "results[].lastBatchStats.started": "date"
     }
 };
 
