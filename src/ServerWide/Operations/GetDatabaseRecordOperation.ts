@@ -63,6 +63,8 @@ export class GetDatabaseRecordCommand extends RavenCommand<DatabaseRecordWithEta
                 ignorePaths: [
                     // Dictionary keys (names) may contain dots, so whole subtrees keep server casing and each entry is camel-cased below.
                     /^(indexes|sorters|autoIndexes|settings|indexesHistory|rollingIndexes|\w+ConnectionStrings)\./i,
+                    /^schemaValidation\.validatorsPerCollection\.[^.]+$/i,
+                    /^remoteAttachments\.destinations\.[^.]+$/i,
                     /^timeSeries\./i
                 ]
             })
