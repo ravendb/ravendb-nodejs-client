@@ -109,10 +109,7 @@ export class EntityToJson {
 
         if (documentInfo.metadata) {
             documentInfo.metadata[EntityToJson.nestedTypes] = typeInfo.nestedTypes;
-            if (documentInfo.metadata[EntityToJson.ravenJsType] == null
-                && typeInfo.typeName !== null) {
-                documentInfo.metadata[EntityToJson.ravenJsType] = typeInfo.typeName;
-            }
+            documentInfo.metadata[EntityToJson.ravenJsType] ??= typeInfo.typeName;
         }
 
         function differentNestedTypes(): boolean {
@@ -135,9 +132,10 @@ export class EntityToJson {
             if (differentNestedTypes()) {
                 documentInfo.metadataInstance[EntityToJson.nestedTypes] = typeInfo.nestedTypes;
             }
-            if (documentInfo.metadataInstance[EntityToJson.ravenJsType] == null
-                && typeInfo.typeName !== null) {
-                documentInfo.metadataInstance[EntityToJson.ravenJsType] = typeInfo.typeName;
+            const currentNodeType = documentInfo.metadataInstance[EntityToJson.ravenJsType];
+            const nodeType = currentNodeType ?? typeInfo.typeName;
+            if (currentNodeType !== nodeType) {
+                documentInfo.metadataInstance[EntityToJson.ravenJsType] = nodeType;
             }
         }
 

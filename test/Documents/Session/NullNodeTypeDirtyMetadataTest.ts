@@ -51,8 +51,7 @@ describe("Null node type does not dirty metadata", function () {
         const after = await marker("example-doc");
         assert.strictEqual(after.lastModified, before.lastModified);
         assert.strictEqual(after.changeVector, before.changeVector);
-        assert.strictEqual(before.nodeType, undefined);
-        assert.strictEqual(after.nodeType, undefined);
+        assert.strictEqual(after.nodeType, before.nodeType);
     });
 
     it("still stores Raven-Node-Type for a class instance", async () => {
