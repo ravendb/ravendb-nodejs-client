@@ -55,8 +55,8 @@ export class GetClusterTopologyCommand extends RavenCommand<ClusterTopologyRespo
         this.result = Object.assign(result as ClusterTopologyResponse, { topology: clusterTpl });
         this.result.status = new Map(Object.entries(this.result.status).map(([tag, status]) => [tag, {
             ...status,
-            lastSent: DateUtil.utc.parse(status.lastSent as unknown as string),
-            lastReply: DateUtil.utc.parse(status.lastReply as unknown as string)
+            lastSent: DateUtil.utc.parse(status.lastSent),
+            lastReply: DateUtil.utc.parse(status.lastReply)
         }]));
         return body;
     }
