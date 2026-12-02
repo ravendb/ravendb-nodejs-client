@@ -397,6 +397,28 @@ describe("ChangesTest", function () {
         await store.maintenance.send(new GetStatisticsOperation());
     });
 
+    it("disposes changes of a deleted database that has no error handler", async () => {
+        const databaseName = store.database + randomUUID();
+        await store.maintenance.server.send(new CreateDatabaseOperation({ databaseName }));
+
+        try {
+            const changes = store.changes(databaseName);
+            const documents = changes.forAllDocuments();
+            documents.on("data", () => {});
+            await documents.ensureSubscribedNow();
+
+            await store.maintenance.server.send(new DeleteDatabasesOperation({
+                databaseNames: [databaseName], hardDelete: true
+            }));
+
+            assert.ok(await testContext.waitForValue(async () => store.changes(databaseName) !== changes, true));
+        } finally {
+            await store.maintenance.server.send(new DeleteDatabasesOperation({
+                databaseNames: [databaseName], hardDelete: true
+            }));
+        }
+    });
+
     it("cacheIsUpdatedAfterInitialFailure", async () => {
         const newDatabaseName = store.database + randomUUID();
         const oldName = "Grisha";

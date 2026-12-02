@@ -60,7 +60,9 @@ export class DatabaseConnectionState implements IChangesConnectionState<Database
     public error(e: Error): void {
         this.set(Promise.reject(e));
         this.lastError = e;
-        this._emitter.emit(DatabaseConnectionState.ERROR_EVENT, e);
+        if (this._emitter.listenerCount(DatabaseConnectionState.ERROR_EVENT)) {
+            this._emitter.emit(DatabaseConnectionState.ERROR_EVENT, e);
+        }
     }
 
     public ensureSubscribedNow(): Promise<void> {

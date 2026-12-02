@@ -2777,7 +2777,8 @@ worker.
 WebSocket client (`ws`) and subscriptions use a raw TCP (`node:tls`) connection —
 neither is available on Cloudflare Workers, regardless of how mTLS is provided. Use
 the document/query APIs from workers, and run Changes API consumers and subscription
-workers on a Node process.
+workers on a Node process. Aggressive caching tracks changes through the Changes API by
+default, so in a worker pass `{ mode: "DoNotTrackChanges" }` to `store.aggressivelyCacheFor()`.
 
 A minimal, runnable load check lives in [`test/cloudflare-worker`](./test/cloudflare-worker)
 and runs in CI.

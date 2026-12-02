@@ -5,6 +5,8 @@ import { AggressiveCacheChange } from "./AggressiveCacheChange.js";
 import { DocumentChange } from "./DocumentChange.js";
 import { IndexChange } from "./IndexChange.js";
 import { IChangesObservable } from "./IChangesObservable.js";
+import { TypeUtil } from "../../Utility/TypeUtil.js";
+import { getError } from "../../Exceptions/index.js";
 
 /**
  * Raises the cache generation of a request executor whenever the Changes API reports a change, so responses
@@ -16,18 +18,11 @@ export class EvictItemsFromCacheBasedOnChanges implements IDisposable {
     private readonly _connected: Promise<void>;
     private readonly _unsubscribe: (() => void)[] = [];
 
+    private _rejectConnection: (error: Error) => void;
+
+    // responses cached before a connection opened may have missed notifications, including the first connection
     private readonly _evict = () => {
         this._requestExecutor.cache.generation++;
-    };
-
-    private _connectedOnce = false;
-
-    // a reconnection may have missed notifications; the first connection has nothing cached to evict
-    private readonly _evictOnReconnection = () => {
-        if (this._connectedOnce) {
-            this._evict();
-        }
-        this._connectedOnce = true;
     };
 
     private readonly _evictIfRelevant = (change: DocumentChange | IndexChange) => {
@@ -40,10 +35,15 @@ export class EvictItemsFromCacheBasedOnChanges implements IDisposable {
         this._requestExecutor = requestExecutor;
         this._changes = new DatabaseChanges(requestExecutor, databaseName, onDispose, null);
 
-        this._changes.on("error", this._evict);
-        this._changes.on("connectionStatus", this._evictOnReconnection);
+        this._connected = new Promise<void>((resolve, reject) => {
+            this._rejectConnection = reject;
+            this._connect().then(resolve, reject);
+        });
+        this._connected.catch(TypeUtil.NOOP);
 
-        this._connected = this._connect();
+        this._changes.on("error", this._evict);
+        this._changes.on("error", this._rejectConnection);
+        this._changes.on("connectionStatus", this._evict);
     }
 
     public ensureConnected(): Promise<void> {
@@ -79,7 +79,10 @@ export class EvictItemsFromCacheBasedOnChanges implements IDisposable {
         }
 
         this._changes.off("error", this._evict);
-        this._changes.off("connectionStatus", this._evictOnReconnection);
+        this._changes.off("error", this._rejectConnection);
+        this._changes.off("connectionStatus", this._evict);
         this._changes.dispose();
+        this._rejectConnection(getError("InvalidOperationException",
+            "The Changes API connection used by aggressive caching was disposed"));
     }
 }

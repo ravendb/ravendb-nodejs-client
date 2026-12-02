@@ -348,7 +348,7 @@ export class DatabaseChanges implements IDatabaseChanges {
     private async _doWork(nodeTag: string): Promise<void> {
         let preferredNode: CurrentIndexAndNode;
         try {
-            preferredNode = nodeTag || this._requestExecutor.conventions.disableTopologyUpdates
+            preferredNode = nodeTag && !this._requestExecutor.conventions.disableTopologyUpdates
                 ? await this._requestExecutor.getRequestedNode(nodeTag)
                 : await this._requestExecutor.getPreferredNode();
             this._nodeIndex = preferredNode.currentIndex;
@@ -360,7 +360,12 @@ export class DatabaseChanges implements IDatabaseChanges {
             return;
         }
 
-        await this._doWorkInternal();
+        try {
+            await this._doWorkInternal();
+        } catch (e) {
+            this._notifyAboutError(e);
+            this._tcs.reject(e);
+        }
     }
 
     private async _doWorkInternal(): Promise<void> {
@@ -576,7 +581,10 @@ export class DatabaseChanges implements IDatabaseChanges {
             return;
         }
 
-        this._emitter.emit("error", e);
+        // like a C# event without subscribers: an unobserved error must not crash the process
+        if (this._emitter.listenerCount("error")) {
+            this._emitter.emit("error", e);
+        }
 
         for (const state of this._counters.values()) {
             state.error(e);

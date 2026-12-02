@@ -8,11 +8,16 @@ describe("RavenDB_9055", function () {
     let store: IDocumentStore;
 
     beforeEach(async function () {
+        testContext.customizeStore = async store => {
+            store.conventions.disableTopologyUpdates = true;
+        };
         store = await testContext.getDocumentStore();
     });
 
-    afterEach(async () =>
-        await disposeTestDocumentStore(store));
+    afterEach(async () => {
+        testContext.customizeStore = null;
+        await disposeTestDocumentStore(store);
+    });
 
     it("aggressivelyCacheWorksWhenTopologyUpdatesIsDisable", async () => {
         {

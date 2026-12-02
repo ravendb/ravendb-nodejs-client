@@ -51,6 +51,7 @@ describe("Advanced", function () {
 
         await store.aggressivelyCacheFor(60 * 60_000, async () => {
             const requestExecutor = store.getRequestExecutor();
+            const generation = requestExecutor.cache.generation;
 
             {
                 const session = store.openSession();
@@ -58,7 +59,8 @@ describe("Advanced", function () {
                 await session.saveChanges();
             }
 
-            assertThat(await testContext.waitForValue(async () => requestExecutor.cache.generation, 1)).isEqualTo(1);
+            assertThat(await testContext.waitForValue(async () => requestExecutor.cache.generation > generation, true))
+                .isTrue();
 
             const before = requestExecutor.numberOfServerRequests;
             for (let i = 0; i < 20; i++) {

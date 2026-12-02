@@ -101,6 +101,7 @@ export class MultiGetCommand extends RavenCommand<GetResponse[]> implements IDis
             const command = this._commands[i];
 
             if (HEADERS.IF_NONE_MATCH in command.headers) {
+                readAllFromCache = false;
                 continue;  // command already explicitly handling setting this, let's not touch it.
             }
 
@@ -173,7 +174,7 @@ export class MultiGetCommand extends RavenCommand<GetResponse[]> implements IDis
                 const command = this._commands[i];
                 this._maybeSetCache(res, command, i);
 
-                if (this._cached && res.statusCode === StatusCodes.NotModified) {
+                if (this._cached?.values[i] && res.statusCode === StatusCodes.NotModified) {
                     const clonedResponse = new GetResponse();
                     clonedResponse.result = this._cached.values[i][1];
                     clonedResponse.statusCode = StatusCodes.NotModified;
@@ -194,9 +195,7 @@ export class MultiGetCommand extends RavenCommand<GetResponse[]> implements IDis
     private _maybeSetCache(getResponse: GetResponse, command: GetRequest, cachedIndex: number): void {
         if (getResponse.statusCode === StatusCodes.NotModified) {
             // if not modified - update age
-            if (this._cached) {
-                this._cached.values[cachedIndex][0].notModified();
-            }
+            this._cached?.values[cachedIndex]?.[0].notModified();
             return;
         }
 
