@@ -23,6 +23,10 @@ export class AzureOpenAiSettings extends OpenAiBaseSettings {
     public validate(errors: string[]): void {
         super.validate(errors);
 
+        if (StringUtil.isNullOrWhitespace(this.endpoint)) {
+            errors.push("Value of 'endpoint' field cannot be empty.");
+        }
+
         if (StringUtil.isNullOrEmpty(this.deploymentName?.trim())) {
             errors.push("Value for 'deploymentName' field cannot be empty.");
         }

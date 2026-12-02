@@ -145,6 +145,7 @@ import {assertThat} from "../Utils/AssertExtensions.js";
             googleSettings: new GoogleSettings(
                 "text-embedding-004",
                 "google-api-key",
+                undefined,
                 "V1",
                 768
             )

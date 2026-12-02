@@ -2,6 +2,7 @@ import { OpenAiBaseSettings } from "./OpenAiBaseSettings.js";
 import { AbstractAiSettings } from "./AbstractAiSettings.js";
 import { AiSettingsCompareDifferences } from "../AiSettingsCompareDifferences.js";
 import { LiteralUnion } from "../../../../../Types/index.js";
+import { StringUtil } from "../../../../../Utility/StringUtil.js";
 
 export type OpenAiReasoningEffort = LiteralUnion<"none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max">;
 
@@ -74,6 +75,14 @@ export class OpenAiSettings extends OpenAiBaseSettings {
         }
 
         return uri;
+    }
+
+    public validate(errors: string[]): void {
+        super.validate(errors);
+
+        if (StringUtil.isNullOrWhitespace(this.endpoint)) {
+            errors.push("Value of 'endpoint' field cannot be empty.");
+        }
     }
 
     public compare(other: AbstractAiSettings): AiSettingsCompareDifferences {
