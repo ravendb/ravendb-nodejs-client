@@ -257,7 +257,7 @@ import { User } from "../../Assets/Entities.js";
         };
 });
 
-describe("AttachmentsRevisions", function () {
+(RavenTestContext.isPullRequest ? describe.skip : describe)("AttachmentsRevisions", function () {
 
     let store: IDocumentStore;
 
