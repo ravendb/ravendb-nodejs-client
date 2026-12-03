@@ -39,7 +39,11 @@ export class AddOrUpdateAiAgentOperation implements IMaintenanceOperation<AiAgen
     }
 
     public getCommand(conventions: DocumentConventions): RavenCommand<AiAgentConfigurationResult> {
-        return new AddOrUpdateAiAgentCommand(this._configuration, this._sampleObject, conventions);
+        if (this._sampleObject && hasNoSampleObjectAndSchema(this._configuration)) {
+            this._configuration.sampleObject = JSON.stringify(this._sampleObject);
+        }
+
+        return new AddOrUpdateAiAgentCommand(this._configuration, conventions);
     }
 }
 
@@ -47,15 +51,13 @@ export class AddOrUpdateAiAgentOperation implements IMaintenanceOperation<AiAgen
 class AddOrUpdateAiAgentCommand extends RavenCommand<AiAgentConfigurationResult> implements IRaftCommand {
     private readonly _configuration: AiAgentConfiguration;
     private readonly _conventions: DocumentConventions;
-    private readonly _sampleSchema?: any;
 
-    public constructor(configuration: AiAgentConfiguration, sampleSchema: any, conventions: DocumentConventions) {
+    public constructor(configuration: AiAgentConfiguration, conventions: DocumentConventions) {
         super();
         if (hasNoSampleObjectAndSchema(configuration)) {
             throwError("InvalidArgumentException", "Please provide a non-empty value for either outputSchema or sampleObject.");
         }
         this._configuration = configuration;
-        this._sampleSchema = sampleSchema;
         this._conventions = conventions;
     }
 
@@ -69,10 +71,6 @@ class AddOrUpdateAiAgentCommand extends RavenCommand<AiAgentConfigurationResult>
 
     createRequest(node: ServerNode): HttpRequestParameters {
         const uri = node.url + "/databases/" + node.database + "/admin/ai/agent";
-
-        if (!this._configuration && this._sampleSchema) {
-            this._configuration.sampleObject = this._sampleSchema;
-        }
 
         const body = this._serializer.serialize(this._configuration);
 

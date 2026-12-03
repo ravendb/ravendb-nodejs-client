@@ -90,7 +90,8 @@ describe("RavenDB_17494", function () {
             await session.saveChanges();
 
             if (i === 5) {
-                from = new Date();
+                // Date truncates to ms while the server compares ticks inclusively, so a same-ms `from` would still match revision 5
+                from = new Date(Date.now() + 1);
             }
         }
 
