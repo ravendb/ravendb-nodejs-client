@@ -439,7 +439,9 @@ import {assertThat} from "../../../Utils/AssertExtensions.js";
         const updatedTask = await store.maintenance.send(
             new GetOngoingTaskInfoOperation(updateResult.taskId, "EmbeddingsGeneration")) as OngoingTaskEmbeddingsGeneration;
 
-        assertThat(updatedTask.configuration.storeChunkText).isTrue();
+        if (RavenTestContext.isRavenDbServerVersion("7.2")) {
+            assertThat(updatedTask.configuration.storeChunkText).isTrue();
+        }
         assertThat(updatedTask.configuration.identifier).isEqualTo(config.identifier);
         assertThat(updatedTask.configuration.quantization).isEqualTo(config.quantization);
         assertThat(updatedTask.configuration.embeddingsCacheExpiration).isEqualTo(config.embeddingsCacheExpiration);
