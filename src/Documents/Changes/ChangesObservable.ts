@@ -67,7 +67,7 @@ export class ChangesObservable<T, TConnectionState extends IChangesConnectionSta
                     this._connectionState.dec();
                 }
 
-                if (!this._subscribers.size) {
+                if (!this._subscribers.size && this._sendHandler) {
                     // no more subscribers left - remove from parent
                     this._connectionState.removeOnChangeNotification(this._type, this._sendHandler);
                     this._sendHandler = undefined;
@@ -77,7 +77,7 @@ export class ChangesObservable<T, TConnectionState extends IChangesConnectionSta
             }
             case "error": {
                 this._errorSubscribers.delete(handler as (error: Error) => void);
-                if (!this._errorSubscribers.size) {
+                if (!this._errorSubscribers.size && this._errorHandler) {
                     this._connectionState.removeOnError(this._errorHandler);
                     this._errorHandler = undefined;
                 }

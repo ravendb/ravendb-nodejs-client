@@ -87,6 +87,7 @@ export class DatabaseConnectionState implements IChangesConnectionState<Database
         this._emitter.setMaxListeners(50);
 
         this._firstSet = defer<void>();
+        this._firstSet.promise.catch(TypeUtil.NOOP);
     }
 
     public addOnChangeNotification(type: ChangesType, handler: (change: DatabaseChange) => void): void {
