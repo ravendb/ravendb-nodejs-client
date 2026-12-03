@@ -55,6 +55,7 @@ export abstract class AbstractSubscriptionWorker<TBatch extends SubscriptionBatc
     private _input: Transform;
     private _output: Writable;
     private _decompressor: ZstdDecompress;
+    private _zlib: typeof import("node:zlib");
     protected _disposed: boolean = false;
     protected _subscriptionTask: Promise<void>;
     protected _forcedTopologyUpdateAttempts = 0;
@@ -263,12 +264,12 @@ export abstract class AbstractSubscriptionWorker<TBatch extends SubscriptionBatc
             return false;
         }
 
-        const { createZstdCompress } = await import("node:zlib");
-        return typeof createZstdCompress === "function";
+        this._zlib = await import("node:zlib");
+        return typeof this._zlib.createZstdCompress === "function";
     }
 
-    private async _useCompression(socket: Socket): Promise<void> {
-        const { constants, createZstdCompress, createZstdDecompress } = await import("node:zlib");
+    private _useCompression(socket: Socket): void {
+        const { constants, createZstdCompress, createZstdDecompress } = this._zlib;
 
         const compressor = createZstdCompress({ flush: constants.ZSTD_e_flush });
         compressor.on("error", err => socket.destroy(err));
@@ -365,7 +366,7 @@ export abstract class AbstractSubscriptionWorker<TBatch extends SubscriptionBatc
         }
 
         if (this._supportedFeatures.dataCompression) {
-            await this._useCompression(this._tcpClient);
+            this._useCompression(this._tcpClient);
         }
 
         await this._sendOptions(this._options);
@@ -873,6 +874,10 @@ export abstract class AbstractSubscriptionWorker<TBatch extends SubscriptionBatc
             if (data) {
                 return data.value;
             }
+        }
+
+        if (stream.destroyed || stream.readableEnded) {
+            throw stream.errored ?? getError("SubscriptionException", "Subscription stream has ended unexpectedly.");
         }
 
         return new Promise<void>((resolve, reject) => {
