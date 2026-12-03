@@ -1,3 +1,5 @@
+import { Size } from "../../Utility/SizeUtil.js";
+
 export interface IndexPerformanceStats {
     name: string;
     performance: IndexingPerformanceStats[];
@@ -10,9 +12,9 @@ export interface IndexingPerformanceBasicStats {
     successCount: number;
     started: Date;
     durationInMs: number;
-    allocatedManagedBytes: number;
-    allocatedUnmanagedBytes: number;
-    documentsSize: number;
+    allocatedManagedBytes: Size;
+    allocatedUnmanagedBytes: Size;
+    documentsSize: Size;
     tombstoneDeleteSuccesses: number;
 }
 

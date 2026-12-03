@@ -3,6 +3,7 @@ import { IndexRunningStatus } from "./IndexingStatus.js";
 import { IndexSourceType } from "./IndexSourceType.js";
 import { ArchivedDataProcessingBehavior } from "../DataArchival/ArchivedDataProcessingBehavior.js";
 import { Size } from "../../Utility/SizeUtil.js";
+import { IndexingPerformanceBasicStats } from "./IndexPerformanceStats.js";
 
 export interface IndexStats {
     name: string;
@@ -47,19 +48,6 @@ export interface IndexStatsMemory {
     diskSize: Size;
     threadAllocations: Size;
     memoryBudget: Size;
-}
-
-export interface IndexingPerformanceBasicStats {
-    inputCount: number;
-    failedCount: number;
-    outputCount: number;
-    successCount: number;
-    started: string;
-    durationInMs: number;
-    allocatedManagedBytes: Size;
-    allocatedUnmanagedBytes: Size;
-    documentsSize: Size;
-    tombstoneDeleteSuccesses: number;
 }
 
 export class CollectionStats {
