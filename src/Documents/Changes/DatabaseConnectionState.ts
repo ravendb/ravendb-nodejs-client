@@ -60,7 +60,9 @@ export class DatabaseConnectionState implements IChangesConnectionState<Database
     public error(e: Error): void {
         this.set(Promise.reject(e));
         this.lastError = e;
-        this._emitter.emit(DatabaseConnectionState.ERROR_EVENT, e);
+        if (this._emitter.listenerCount(DatabaseConnectionState.ERROR_EVENT)) {
+            this._emitter.emit(DatabaseConnectionState.ERROR_EVENT, e);
+        }
     }
 
     public ensureSubscribedNow(): Promise<void> {
@@ -85,6 +87,7 @@ export class DatabaseConnectionState implements IChangesConnectionState<Database
         this._emitter.setMaxListeners(50);
 
         this._firstSet = defer<void>();
+        this._firstSet.promise.catch(TypeUtil.NOOP);
     }
 
     public addOnChangeNotification(type: ChangesType, handler: (change: DatabaseChange) => void): void {
