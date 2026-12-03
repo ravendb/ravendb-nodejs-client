@@ -875,6 +875,10 @@ export abstract class AbstractSubscriptionWorker<TBatch extends SubscriptionBatc
             }
         }
 
+        if (stream.destroyed || stream.readableEnded) {
+            throw stream.errored ?? getError("SubscriptionException", "Subscription stream has ended unexpectedly.");
+        }
+
         return new Promise<void>((resolve, reject) => {
             stream.once("readable", readableListener);
             stream.once("error", errorHandler);
