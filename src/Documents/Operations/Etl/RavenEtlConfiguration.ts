@@ -12,6 +12,7 @@ export class RavenEtlConfiguration extends EtlConfiguration<RavenConnectionStrin
     serialize(conventions: DocumentConventions): object {
         const result = super.serialize(conventions) as any;
         result.EtlType = this.etlType;
+        result.LoadRequestTimeoutInSec = this.loadRequestTimeoutInSec;
         return result;
     }
 }

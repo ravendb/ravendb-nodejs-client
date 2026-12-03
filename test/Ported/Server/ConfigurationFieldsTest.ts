@@ -208,6 +208,25 @@ describe("ConfigurationFieldsTest", function () {
             assert.strictEqual(record.externalReplications[0].pinToMentorNode, true);
             assert.strictEqual(record.ravenEtls[0].pinToMentorNode, true);
         });
+
+        it("stores loadRequestTimeoutInSec of a RavenDB ETL", async () => {
+            const connectionString = new RavenConnectionString();
+            connectionString.name = "cs";
+            connectionString.database = "target";
+            connectionString.topologyDiscoveryUrls = store.urls;
+            await store.maintenance.send(new PutConnectionStringOperation(connectionString));
+
+            const etlConfiguration = Object.assign(new RavenEtlConfiguration(), {
+                name: "etl",
+                connectionStringName: "cs",
+                disabled: true,
+                loadRequestTimeoutInSec: 42,
+                transforms: [{ name: "script", collections: ["Users"] }]
+            });
+            await store.maintenance.send(new AddEtlOperation(etlConfiguration));
+
+            assert.strictEqual((await getDatabaseRecord()).ravenEtls[0].loadRequestTimeoutInSec, 42);
+        });
     });
 });
 
