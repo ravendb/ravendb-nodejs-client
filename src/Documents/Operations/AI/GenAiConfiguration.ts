@@ -235,7 +235,6 @@ export class GenAiConfiguration extends AbstractAiIntegrationConfiguration {
             Query: query.query,
             ParametersSampleObject: query.parametersSampleObject,
             ParametersSchema: query.parametersSchema,
-            Strict: query.strict,
             Options: query.options ? {
                 AllowModelQueries: query.options.allowModelQueries,
                 AddToInitialContext: query.options.addToInitialContext
