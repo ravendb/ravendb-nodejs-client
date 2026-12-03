@@ -9,7 +9,7 @@ const log = getLogger({ module: "TopologyLocalCache" });
 export type TopologyCacheKind = "database" | "cluster";
 
 export function getTopologyHash(initialUrls: string[]): string {
-    return createHash("md5").update(initialUrls.join(",").toLowerCase()).digest("hex");
+    return createHash("sha256").update(initialUrls.join(",").toLowerCase()).digest("hex");
 }
 
 async function getPath(fileName: string, conventions: DocumentConventions): Promise<string> {
