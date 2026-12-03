@@ -32,11 +32,14 @@ describe("Advanced", function () {
         assertThat(session.advanced.requestExecutor.cache.numberOfItems).isEqualTo(1);
         assertThat(session.advanced.numberOfRequests).isEqualTo(1);
 
+        const requestExecutor = store.getRequestExecutor();
+        const before = requestExecutor.numberOfServerRequests;
         for (let i = 0; i <= 20; i++) {
-            await store.aggressivelyCacheFor(30_000, () => session.load("users/1", User));
+            await store.aggressivelyCacheFor(30_000, { mode: "DoNotTrackChanges" },
+                () => store.openSession().load("users/1", User));
         }
 
-        assertThat(session.advanced.numberOfRequests).isEqualTo(1);
+        assertThat(requestExecutor.numberOfServerRequests - before).isEqualTo(0);
     });
 
     it("canAggressivelyCacheAfterModification", async () => {

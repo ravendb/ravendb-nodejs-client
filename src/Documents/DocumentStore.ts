@@ -4,8 +4,7 @@ import { throwError } from "../Exceptions/index.js";
 import { RequestExecutor } from "../Http/RequestExecutor.js";
 import { getLogger } from "../Utility/LogUtil.js";
 import { DocumentStoreBase } from "./DocumentStoreBase.js";
-import { IDocumentStore } from "./IDocumentStore.js";
-import { AggressivelyCacheForOptions } from "./IDocumentStore.js";
+import { AggressivelyCacheForOptions, IDocumentStore } from "./IDocumentStore.js";
 import { AggressiveCacheOptions } from "../Http/AggressiveCacheOptions.js";
 import { EvictItemsFromCacheBasedOnChanges } from "./Changes/EvictItemsFromCacheBasedOnChanges.js";
 import { MaintenanceOperationExecutor } from "./Operations/MaintenanceOperationExecutor.js";
@@ -332,6 +331,9 @@ export class DocumentStore extends DocumentStoreBase {
         if (!effectiveAction) {
             throwError("InvalidArgumentException", "Action cannot be null");
         }
+        if (!(duration >= 0)) {
+            throwError("InvalidArgumentException", "Duration must be a non-negative number of milliseconds");
+        }
 
         const database = this.getEffectiveDatabase(options.database);
         const mode = options.mode ?? this.conventions.aggressiveCache.mode;
@@ -404,11 +406,6 @@ export class DocumentStore extends DocumentStoreBase {
         return new DatabaseChanges(this.getRequestExecutor(node.databaseName), node.databaseName,
             () => this._databaseChanges.delete(this._getDatabaseChangesCacheKey(node)), node.nodeTag);
     }
-
-
-    // TBD public override IDatabaseChanges Changes(string database = null)
-    // TBD protected virtual IDatabaseChanges CreateDatabaseChanges(string database)
-    // TBD private void ListenToChangesAndUpdateTheCache(string database)
 
     /**
      * Gets maintenance operations executor.

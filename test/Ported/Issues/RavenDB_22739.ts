@@ -40,7 +40,7 @@ describe("RavenDB_22739", function () {
 
         for (const store of stores) {
             await store.aggressivelyCache(async () => {
-                assertThat(await store1.openSession().load("items/1", Item)).isNotNull();
+                assertThat(await store.openSession().load("items/1", Item)).isNotNull();
             });
         }
 

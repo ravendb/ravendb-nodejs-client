@@ -216,27 +216,6 @@ export interface IDocumentStore extends IDisposable,
     /** @see disableAggressiveCaching */
     disableAggressiveCaching<T>(database: string, action: () => T | Promise<T>): Promise<T>;
 
-    /**
-     * Setup the context for no aggressive caching
-     *
-     * This is mainly useful for internal use inside RavenDB, when we are executing
-     * queries that have been marked with WaitForNonStaleResults, we temporarily disable
-     * aggressive caching.
-     */
-    /* TBD 4.1
-    disableAggressiveCaching(): IDisposable;
-    */
-    /**
-     * Setup the context for no aggressive caching
-     *
-     * This is mainly useful for internal use inside RavenDB, when we are executing
-     * queries that have been marked with WaitForNonStaleResults, we temporarily disable
-     * aggressive caching.
-     */
-    /* TBD 4.1
-    disableAggressiveCaching(database: string): IDisposable;
-    */
-
     identifier: string;
 
     /**

@@ -29,6 +29,7 @@ Requires Node.js 22.15.0 or newer.
    [Time series](#timeseries),  
    [Bulk insert](#bulk-insert),  
    [Changes API](#changes-api),  
+   [Aggressive caching](#aggressive-caching),  
    [Streaming](#streaming),  
    [Revisions](#revisions),  
    [Suggestions](#suggestions),  
@@ -1376,6 +1377,27 @@ changes.dispose();
 > <small>[can obtain all documents changes](https://github.com/ravendb/ravendb-nodejs-client/blob/5c14565d0c307d22e134530c8d63b09dfddcfb5b/test/Ported/Server/Documents/Notifications/ChangesTest.ts#L93)</small>  
 > <small>[can obtain notification about documents starting with](https://github.com/ravendb/ravendb-nodejs-client/blob/5c14565d0c307d22e134530c8d63b09dfddcfb5b/test/Ported/Server/Documents/Notifications/ChangesTest.ts#L255)</small>  
 > <small>[can obtain notification about documents in collection](https://github.com/ravendb/ravendb-nodejs-client/blob/5c14565d0c307d22e134530c8d63b09dfddcfb5b/test/Ported/Server/Documents/Notifications/ChangesTest.ts#L312)</small>  
+
+## Aggressive caching
+
+Serve cached responses without asking the server, for everything the action runs and awaits.
+
+```javascript
+// Cache for 5 minutes; a change on the server drops cached responses (TrackChanges, the default)
+const user = await store.aggressivelyCacheFor(5 * 60_000, () => store.openSession().load("users/1"));
+
+// Keep cached responses until the duration passes, without a Changes API connection
+await store.aggressivelyCacheFor(5 * 60_000, { mode: "DoNotTrackChanges" }, () => loadDashboard());
+
+// Duration and mode from store.conventions.aggressiveCache (one day, TrackChanges)
+await store.aggressivelyCache(() => loadDashboard());
+
+// Always ask the server, also inside an aggressive action
+await store.disableAggressiveCaching(() => store.openSession().load("users/1"));
+```
+
+`TrackChanges` opens one Changes API connection per database. Use `DoNotTrackChanges` where the Changes API
+is not available, such as Cloudflare Workers.
 
 ## Streaming
 

@@ -142,6 +142,14 @@ describe("AggressiveCachingScopeTest", function () {
         assertThat(await store.aggressivelyCache(() => "connected")).isEqualTo("connected");
     });
 
+    it("rejects a missing or negative duration", async () => {
+        for (const duration of [undefined, Number.NaN, -1]) {
+            await assertThrows(
+                () => store.aggressivelyCacheFor(duration, () => load()),
+                err => assertThat(err.name).isEqualTo("InvalidArgumentException"));
+        }
+    });
+
     it("rejects a missing action", async () => {
         await assertThrows(
             () => store.aggressivelyCacheFor(60_000, null),
