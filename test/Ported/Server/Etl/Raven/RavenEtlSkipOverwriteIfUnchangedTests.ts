@@ -14,7 +14,7 @@ import { User } from "../../../../Assets/Entities.js";
 import { ReplicationTestContext } from "../../../../Utils/ReplicationTestContext.js";
 import { Stopwatch } from "../../../../../src/Utility/Stopwatch.js";
 
-(RavenTestContext.isPullRequest ? describe.skip : describe)(
+(RavenTestContext.isPullRequest || !RavenTestContext.isRavenDbServerVersion("7.2") ? describe.skip : describe)(
     `${RavenTestContext.isPullRequest ? "[Skipped on PR] " : ""}` +
     "RavenEtlSkipOverwriteIfUnchangedTests", function () {
 
